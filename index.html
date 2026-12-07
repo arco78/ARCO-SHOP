@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ARCO Glass Store — Digital Market</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.065);
+      --glass-card: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-highlight: rgba(255, 255, 255, 0.28);
+      --accent: #00f2fe;
+      --accent-2: #4facfe;
+      --text-main: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #060913;
+      color: var(--text-main);
+      overflow-x: hidden;
+      padding: 14px 14px 92px;
+      position: relative;
+    }
+
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+      animation: floatOrb 10s infinite alternate ease-in-out;
+    }
+    .orb-1 {
+      width: 240px;
+      height: 240px;
+      background: #00f2fe;
+      top: -60px;
+      left: -60px;
+    }
+    .orb-2 {
+      width: 270px;
+      height: 270px;
+      background: #7b2cbf;
+      bottom: 8%;
+      right: -80px;
+      animation-delay: -3s;
+    }
+    .orb-3 {
+      width: 190px;
+      height: 190px;
+      background: #ff0055;
+      top: 42%;
+      left: 18%;
+      opacity: 0.28;
+      animation-delay: -6s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(18px, 24px) scale(1.08); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .glass-header {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      background: linear-gradient(90deg, #ffffff, #00f2fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .user-badge {
+      background: rgba(0, 242, 254, 0.12);
+      border: 1px solid rgba(0, 242, 254, 0.35);
+      padding: 6px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      max-width: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 16px 12px 40px;
+      border-radius: 16px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      opacity: 0.7;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      color: var(--text-muted);
+      padding: 8px 15px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.25), rgba(79, 172, 254, 0.25));
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(0, 242, 254, 0.22);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--glass-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 15px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:active {
+      transform: scale(0.97);
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(0, 242, 254, 0.18);
+      border: 1px solid rgba(0, 242, 254, 0.45);
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 10px;
+    }
+
+    .icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-highlight);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    .card h3 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .card .desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    .price {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .buy-btn {
+      width: 100%;
+      padding: 9px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.35), rgba(79, 172, 254, 0.35));
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .glass-panel {
+      background: var(--glass-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .order-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .order-item:first-child { padding-top: 0; }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: rgba(0, 242, 254, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(0, 242, 254, 0.3);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 480px;
+      background: rgba(15, 22, 38, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-highlight);
+      border-radius: 22px;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 8px;
+      z-index: 9;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 12px;
+      border-radius: 14px;
+      transition: 0.2s;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: rgba(0, 242, 254, 0.12);
+    }
+
+    .nav-btn span.ico { font-size: 18px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.75);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 20;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: rgba(18, 26, 44, 0.86);
+      backdrop-filter: blur(26px);
+      border: 1px solid var(--glass-highlight);
+      border-radius: 26px;
+      padding: 20px 18px;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+      animation: slideUp 0.25s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal h2 { font-size: 18px; margin-bottom: 4px; }
+    .modal p.sub { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+
+    .card-pay-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px dashed rgba(0, 242, 254, 0.45);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-pay-box div small {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .card-pay-box div strong {
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .copy-btn {
+      background: rgba(0, 242, 254, 0.18);
+      border: 1px solid rgba(0, 242, 254, 0.4);
+      color: var(--accent);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .glass-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .glass-input:focus { border-color: var(--accent); }
+
+    .promo-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .promo-row input { margin-bottom: 0; flex: 1; }
+
+    .promo-btn {
+      padding: 0 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--glass-border);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-border);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-confirm {
+      flex: 2;
+      padding: 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #00f2fe, #4facfe);
+      border: none;
+      color: #050a14;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 30px 10px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <div class="container">
+    <div class="glass-header">
+      <div class="brand">
+        <h1>ARCO GLASS STORE</h1>
+        <p>Shaffof va tezkor raqamli do‘kon</p>
+      </div>
+      <div class="user-badge" id="userBadge">@arco_user</div>
+    </div>
+
+    <div id="sec-shop" class="section active">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" class="search-input" placeholder="Mahsulot qidirish (Robux, UC, Stars)..." oninput="filterProducts()" />
+      </div>
+
+      <div class="tabs" id="categoryTabs">
+        <div class="tab active" data-cat="all">Barchasi</div>
+        <div class="tab" data-cat="robux">Robux</div>
+        <div class="tab" data-cat="pubg">PUBG UC</div>
+        <div class="tab" data-cat="tg">Telegram</div>
+        <div class="tab" data-cat="brawl">Brawl Stars</div>
+      </div>
+
+      <div class="grid" id="productGrid"></div>
+    </div>
+
+    <div id="sec-orders" class="section">
+      <div class="glass-panel">
+        <h3 style="font-size: 15px; margin-bottom: 12px;">📦 Mening buyurtmalarim</h3>
+        <div id="ordersList"></div>
+      </div>
+    </div>
+
+    <div id="sec-profile" class="section">
+      <div class="glass-panel">
+        <h3 style="font-size: 15px; margin-bottom: 8px;">👤 Foydalanuvchi profili</h3>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 6px;" id="profileName">Ism: Mehmon</p>
+        <p style="font-size: 13px; color: var(--text-muted);" id="profileId">Telegram ID: —</p>
+      </div>
+
+      <div class="glass-panel">
+        <h3 style="font-size: 15px; margin-bottom: 8px;">⚡ Qanday ishlaydi?</h3>
+        <p style="font-size: 12px; color: var(--text-muted); line-height: 1.5;">
+          1. Kerakli paketni tanlang va o‘yin ID yoki username kiriting.<br/>
+          2. Ko‘rsatilgan karta raqamiga to‘lov qiling va buyurtmani tasdiqlang.<br/>
+          3. Botga to‘lov chekini yuboring — 5–10 daqiqada tushiriladi.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('shop', this)">
+      <span class="ico">🛍</span>
+      <span>Do‘kon</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('orders', this)">
+      <span class="ico">📦</span>
+      <span>Buyurtmalar</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('profile', this)">
+      <span class="ico">👤</span>
+      <span>Profil</span>
+    </button>
+  </nav>
+
+  <div class="modal-backdrop" id="orderModal">
+    <div class="modal">
+      <h2 id="modalTitle">Mahsulot</h2>
+      <p class="sub" id="modalSubtitle">To‘lov summasi: 0 so‘m</p>
+
+      <div class="card-pay-box">
+        <div>
+          <small>To‘lov uchun karta (Humo / Uzcard)</small>
+          <strong id="cardNumber">9860 1234 5678 9012</strong>
+        </div>
+        <button class="copy-btn" onclick="copyCard()">Nusxalash</button>
+      </div>
+
+      <input type="text" id="gameIdInput" class="glass-input" placeholder="O‘yin ID yoki @username kiriting..." />
+
+      <div class="promo-row">
+        <input type="text" id="promoInput" class="glass-input" placeholder="Promokod (masalan: ARCO10)" />
+        <button class="promo-btn" onclick="applyPromo()">Qo‘llash</button>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Bekor</button>
+        <button class="btn-confirm" onclick="submitOrder()">Buyurtma berish</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    tg.ready();
+
+    const user = tg.initDataUnsafe?.user;
+    if (user) {
+      const display = user.username ? `@${user.username}` : user.first_name;
+      document.getElementById('userBadge').textContent = display;
+      document.getElementById('profileName').textContent = `Ism: ${user.first_name} ${user.last_name || ''}`;
+      document.getElementById('profileId').textContent = `Telegram ID: ${user.id}`;
+    }
+
+    const products = [
+      { id: 1, cat: 'robux', icon: '💎', name: '400 Robux', desc: '5-10 daqiqada tushadi', price: 48000, badge: 'Top' },
+      { id: 2, cat: 'robux', icon: '💎', name: '800 Robux', desc: 'Tezkor yetkazish', price: 92000, badge: '' },
+      { id: 3, cat: 'robux', icon: '👑', name: '1700 Robux', desc: 'Eng foydali paket', price: 185000, badge: 'Hit' },
+      { id: 4, cat: 'pubg', icon: '🔫', name: '325 UC', desc: 'ID orqali avtomatik', price: 55000, badge: 'Tez' },
+      { id: 5, cat: 'pubg', icon: '🔫', name: '660 UC', desc: 'ID orqali avtomatik', price: 108000, badge: 'Top' },
+      { id: 6, cat: 'tg', icon: '⭐', name: '100 Telegram Stars', desc: 'Username orqali', price: 26000, badge: '' },
+      { id: 7, cat: 'tg', icon: '🚀', name: 'TG Premium 1 oy', desc: 'Sovg‘a ko‘rinishida', price: 45000, badge: 'Aksiya' },
+      { id: 8, cat: 'brawl', icon: '💀', name: '80 Gems', desc: 'Supercell ID orqali', price: 52000, badge: '' }
+    ];
+
+    let currentCategory = 'all';
+    let selectedProduct = null;
+    let discountPercent = 0;
+
+    function formatSum(num) {
+      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' so‘m';
+    }
+
+    function filterProducts() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = '';
+
+      const filtered = products.filter(p => {
+        const matchCat = currentCategory === 'all' || p.cat === currentCategory;
+        const matchQuery = p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">Hech narsa topilmadi 😕</div>';
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          ${item.badge ? `<span class="card-badge">${item.badge}</span>` : ''}
+          <div>
+            <div class="icon-box">${item.icon}</div>
+            <h3>${item.name}</h3>
+            <div class="desc">${item.desc}</div>
+          </div>
+          <div>
+            <div class="price">${formatSum(item.price)}</div>
+            <button class="buy-btn" onclick="openModal(${item.id})">Sotib olish</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentCategory = tab.dataset.cat;
+        filterProducts();
+      });
+    });
+
+    function switchTab(sectionName, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(`sec-${sectionName}`).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      if (sectionName === 'orders') renderOrders();
+    }
+
+    function openModal(id) {
+      selectedProduct = products.find(p => p.id === id);
+      discountPercent = 0;
+      document.getElementById('modalTitle').textContent = selectedProduct.name;
+      document.getElementById('modalSubtitle').textContent = `To‘lov summasi: ${formatSum(selectedProduct.price)}`;
+      document.getElementById('gameIdInput').value = '';
+      document.getElementById('promoInput').value = '';
+      document.getElementById('orderModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('orderModal').classList.remove('open');
+    }
+
+    function copyCard() {
+      const cardText = document.getElementById('cardNumber').textContent.replace(/\s+/g, '');
+      navigator.clipboard.writeText(cardText);
+      if (tg.showAlert) {
+        tg.showAlert('Karta raqami nusxalandi!');
+      } else {
+        alert('Karta raqami nusxalandi!');
+      }
+    }
+
+    function applyPromo() {
+      const code = document.getElementById('promoInput').value.trim().toUpperCase();
+      if (code === 'ARCO10') {
+        discountPercent = 10;
+        const finalPrice = Math.round(selectedProduct.price * 0.9);
+        document.getElementById('modalSubtitle').textContent = `Chegirma (-10%): ${formatSum(f
